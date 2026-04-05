@@ -1,0 +1,69 @@
+databaseChangeLog:
+  - changeSet:
+      id: 03-create-project-members-table
+      author: auth-service
+      changes:
+        - createTable:
+            tableName: project_members
+            remarks: "Участие пользователей в проектах (данные для авторизации Project Service)"
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_project_members_user
+                    references: users(id)
+                    deleteCascade: true
+              - column:
+                  name: project_id
+                  type: BIGINT
+                  remarks: "ID проекта из Project Service (не внешний ключ)"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: role_in_project
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: joined_at
+                  type: TIMESTAMP
+                  defaultValueComputed: "CURRENT_TIMESTAMP"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            constraintName: uq_project_members_user_project
+            tableName: project_members
+            columnNames: user_id, project_id
+        - createIndex:
+            indexName: idx_project_members_user_id
+            tableName: project_members
+            columns:
+              - column:
+                  name: user_id
+        - createIndex:
+            indexName: idx_project_members_project_id
+            tableName: project_members
+            columns:
+              - column:
+                  name: project_id
+        - createIndex:
+            indexName: idx_project_members_role_in_project
+            tableName: project_members
+            columns:
+              - column:
+                  name: role_in_project
